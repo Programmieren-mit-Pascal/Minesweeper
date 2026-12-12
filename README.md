@@ -58,6 +58,6 @@ python main.py
 
 ## Lizenz
 
-Der gesamte von mir erstellte Quellcode sowie alle selbst erstellten Grafiken und Bilder dürfen frei verwendet, verändert und weiterverbreitet werden. Eine Namensnennung ist nicht erforderlich.
+Der von mir erstellte Quellcode sowie alle selbst erstellten Grafiken und Bilder dürfen frei verwendet, verändert und weiterverbreitet werden. Eine Namensnennung ist nicht erforderlich. Dafür gilt die [Unlicense](LICENSE).
 
-Ausgenommen davon ist die verwendete Schriftart **Liberation Sans**. Für diese gelten die ursprünglichen Lizenzbedingungen. Die entsprechende Lizenzdatei befindet sich im Ordner `fonts`.
+Die verwendete Schriftart **Liberation Sans** ist ebenfalls frei verfügbar und steht unter der [SIL Open Font License 1.1](https://openfontlicense.org/). Für sie gelten die Bedingungen dieser Lizenz. Die entsprechende Lizenzdatei befindet sich im Ordner `fonts`.
