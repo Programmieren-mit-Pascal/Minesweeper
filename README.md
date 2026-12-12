@@ -5,7 +5,7 @@ Ein klassisches Minesweeper-Spiel, entwickelt mit **Python** und **Pygame**.
 ## Screenshot
 
 <p align="center">
-  <img src="images/screenshot.PNG" alt="Screenshot des Minesweeper-Spiels" width="450">
+  <img src="images/screenshot.PNG" alt="Screenshot des Minesweeper-Spiels" width="700">
 </p>
 
 ## YouTube-Tutorial
