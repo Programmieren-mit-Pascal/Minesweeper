@@ -79,9 +79,14 @@ def count_mine_neighbors(board, tile_row, tile_column):
     return neighbor_mine_count
                 
 
-def create_board():
+def create_board(first_click_row, first_click_column):
     board = [[0] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
-    mine_positions = random.sample(range(CELL_COUNT), MINE_COUNT)
+    
+    first_click_position = first_click_row * BOARD_COLUMNS + first_click_column
+    potential_mine_positions = list(range(CELL_COUNT))
+    potential_mine_positions.remove(first_click_position)
+    
+    mine_positions = random.sample(potential_mine_positions, MINE_COUNT)
     
     for mine_position in mine_positions:
         mine_row = mine_position // BOARD_COLUMNS
@@ -98,11 +103,6 @@ def create_board():
             board[row][column] = count_mine_neighbors(board, row, column)
         
     return board
-
-
-flags = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
-opened = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
-board = create_board()
 
 def tile_from_position(screen_x, screen_y):
     tile_row = screen_y // CELL_SIZE
@@ -163,23 +163,29 @@ def draw_grid():
         pygame.draw.line(screen, (80, 80, 80), (line_x, 0), (line_x, SCREEN_HEIGHT), GRID_THICKNESS)
         
 
-def draw_board():
+def draw_board(lost):
     for row in range(BOARD_ROWS):
         for column in range(BOARD_COLUMNS):
             screen_x = column * CELL_SIZE
             screen_y = row * CELL_SIZE
             
+            tile_value = board[row][column]
+            
             if not opened[row][column]:
+                
+                if lost and tile_value == MINE:
+                    screen.blit(mine_img, (screen_x, screen_y))
+                    continue
+                
                 screen.blit(closed_tile_img, (screen_x, screen_y))
                 
                 if flags[row][column]:
                     screen.blit(flag_img, (screen_x, screen_y))
                 
                 continue
-            
-            tile_value = board[row][column]
                     
             if tile_value == MINE:
+                pygame.draw.rect(screen, (160, 0, 0), (screen_x, screen_y, CELL_SIZE, CELL_SIZE))
                 screen.blit(mine_img, (screen_x, screen_y))
                 
             elif tile_value > 0:
@@ -198,6 +204,10 @@ def draw_info_text(won, lost):
         text_rect = LOSE_SURFACE.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
         screen.blit(LOSE_SURFACE, text_rect)
 
+
+flags = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
+opened = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
+board = [[0] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
 
 revealed_count = 0
 
@@ -222,7 +232,7 @@ while run:
                     revealed_count = 0
                     flags = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
                     opened = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
-                    board = create_board()
+                    board = [[0] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
                     
             
         if event.type == pygame.MOUSEBUTTONDOWN:
@@ -237,6 +247,9 @@ while run:
                 
                 if opened[tile_row][tile_column] or flags[tile_row][tile_column]:
                     continue
+                
+                if revealed_count == 0:
+                    board = create_board(tile_row, tile_column)
                 
                 tile_value = board[tile_row][tile_column]
                 
@@ -262,7 +275,7 @@ while run:
     screen.fill((210, 210, 210))
 
     draw_grid()
-    draw_board()
+    draw_board(lost)
     draw_info_text(won, lost)
     
     pygame.display.update()
