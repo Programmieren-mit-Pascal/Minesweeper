@@ -281,7 +281,7 @@ while run:
     screen.fill((210, 210, 210))
 
     draw_grid()
-    draw_board(board, opened)
+    draw_board(board, opened, flags)
     draw_info_text(won, lost)
     
     pygame.display.update()       
