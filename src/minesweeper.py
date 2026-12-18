@@ -4,9 +4,8 @@ from collections import deque
 
 pygame.init()
 
-
-BOARD_ROWS = 16
-BOARD_COLUMNS = 16
+BOARD_ROWS = 9
+BOARD_COLUMNS = 12
 CELL_COUNT = BOARD_ROWS * BOARD_COLUMNS
 
 CELL_SIZE = 60
@@ -15,7 +14,7 @@ SCREEN_HEIGHT = CELL_SIZE * BOARD_ROWS
 
 GRID_THICKNESS = max(1, CELL_SIZE // 25)
 
-MINE_PERCENT = 15.63
+MINE_PERCENT = 12.5
 MINE_COUNT = int(CELL_COUNT * (MINE_PERCENT / 100))
 MINE = -1
 
@@ -61,6 +60,7 @@ def is_valid_tile(tile_row, tile_column):
     column_valid = tile_column >= 0 and tile_column < BOARD_COLUMNS
     return row_valid and column_valid
 
+
 def count_mine_neighbors(board, tile_row, tile_column):
     neighbor_mine_count = 0
     for row_offset in (-1, 0, 1):
@@ -77,7 +77,7 @@ def count_mine_neighbors(board, tile_row, tile_column):
                     neighbor_mine_count += 1
 
     return neighbor_mine_count
-                
+
 
 def create_board(first_click_row, first_click_column):
     board = [[0] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
@@ -104,6 +104,7 @@ def create_board(first_click_row, first_click_column):
         
     return board
 
+
 def tile_from_position(screen_x, screen_y):
     tile_row = screen_y // CELL_SIZE
     tile_column = screen_x // CELL_SIZE
@@ -115,7 +116,14 @@ def tile_from_position(screen_x, screen_y):
     
     return tile_row, tile_column
 
-    
+
+def print_board(board):
+    for row in board:
+        for value in row:
+            print(f"{value:2}", end=" ")
+        print()
+
+
 def flood_fill(board, opened, flags, start_row, start_column):
     
     opened[start_row][start_column] = True
@@ -133,8 +141,7 @@ def flood_fill(board, opened, flags, start_row, start_column):
                 
                 if row_offset == column_offset == 0:
                     continue
-
-                
+   
                 neighbor_row = current_row + row_offset
                 neighbor_column = current_column + column_offset
                  
@@ -151,8 +158,8 @@ def flood_fill(board, opened, flags, start_row, start_column):
                             queue.append((neighbor_row, neighbor_column))
 
     return tiles_revealed
-    
-                
+
+
 def draw_grid():
     for i in range(BOARD_ROWS):
         line_y = i * CELL_SIZE
@@ -161,9 +168,9 @@ def draw_grid():
     for i in range(BOARD_COLUMNS):
         line_x = i * CELL_SIZE
         pygame.draw.line(screen, (80, 80, 80), (line_x, 0), (line_x, SCREEN_HEIGHT), GRID_THICKNESS)
-        
 
-def draw_board(lost):
+
+def draw_board(board, opened, flags):
     for row in range(BOARD_ROWS):
         for column in range(BOARD_COLUMNS):
             screen_x = column * CELL_SIZE
@@ -183,18 +190,18 @@ def draw_board(lost):
                     screen.blit(flag_img, (screen_x, screen_y))
                 
                 continue
-                    
+            
             if tile_value == MINE:
                 pygame.draw.rect(screen, (160, 0, 0), (screen_x, screen_y, CELL_SIZE, CELL_SIZE))
                 screen.blit(mine_img, (screen_x, screen_y))
-                
+            
             elif tile_value > 0:
                 number_surface = NUMBER_SURFACES[tile_value - 1]
                 tile_center_x = screen_x + CELL_SIZE // 2
                 tile_center_y = screen_y + CELL_SIZE // 2
                 text_rect = number_surface.get_rect(center=(tile_center_x, tile_center_y))
                 screen.blit(number_surface, text_rect)
-
+                
 
 def draw_info_text(won, lost):
     if won:
@@ -204,15 +211,15 @@ def draw_info_text(won, lost):
         text_rect = LOSE_SURFACE.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
         screen.blit(LOSE_SURFACE, text_rect)
 
-
-flags = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
+                
 opened = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
+flags = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
 board = [[0] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
 
 revealed_count = 0
 
-lost = False
 won = False
+lost = False
 
 clock = pygame.time.Clock()
 run = True
@@ -222,7 +229,7 @@ while run:
     
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            run = False
+            run = False 
             
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_RETURN:
@@ -233,7 +240,6 @@ while run:
                     flags = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
                     opened = [[False] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
                     board = [[0] * BOARD_COLUMNS for _ in range(BOARD_ROWS)]
-                    
             
         if event.type == pygame.MOUSEBUTTONDOWN:
             
@@ -253,7 +259,7 @@ while run:
                 
                 tile_value = board[tile_row][tile_column]
                 
-                if board[tile_row][tile_column] == MINE:
+                if tile_value == MINE:
                     opened[tile_row][tile_column] = True
                     lost = True
                     continue
@@ -270,15 +276,15 @@ while run:
             elif event.button == 3:
                 if not opened[tile_row][tile_column]:
                     flags[tile_row][tile_column] = not flags[tile_row][tile_column]
-            
+    
     
     screen.fill((210, 210, 210))
 
     draw_grid()
-    draw_board(lost)
+    draw_board(board, opened)
     draw_info_text(won, lost)
     
-    pygame.display.update()
-            
+    pygame.display.update()       
+
 
 pygame.quit()
